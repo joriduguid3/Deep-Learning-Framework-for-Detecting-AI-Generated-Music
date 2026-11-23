@@ -1,0 +1,31 @@
+# Data pipeline settings. Every script reads this file, so nothing is hard-coded.
+seed: 519
+
+paths:
+  raw_dir: data/raw            # downloaded archives and extracted audio
+  clips_dir: data/clips        # processed 10 s mono clips (FLAC)
+  manifest: data/manifest.csv  # one row per clip: path, label, group, split
+  features_dir: data/features  # cached mel spectrograms and MFCC stats
+
+sources:
+  fma_small_url: https://os.unil.cloud.switch.ch/fma/fma_small.zip
+  fakemusiccaps_zenodo_record: "15063698"
+
+audio:
+  sample_rate: 24000   # MERT expects 24 kHz, so we use it everywhere
+  clip_seconds: 10
+  target_lufs: -23.0   # loudness normalization target (EBU R128)
+
+dataset:
+  clips_per_class: 1250   # 2,500 clips total, balanced
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+features:
+  n_fft: 1024
+  hop_length: 512
+  n_mels: 128
+  n_mfcc: 20
