@@ -1,0 +1,10 @@
+{
+  "model": "ResNet CNN (scratch)",
+  "params": 307665,
+  "train_seconds": 101.44927310943604,
+  "best_epoch": 14,
+  "val": {
+    "accuracy": 0.9624664879356568,
+    "roc_auc": 0.9989362313840492
+  }
+}
