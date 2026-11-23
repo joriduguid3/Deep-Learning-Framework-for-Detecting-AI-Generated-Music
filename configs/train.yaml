@@ -1,0 +1,29 @@
+# Training settings for all three models. The notebooks read this file.
+seed: 519
+outputs_dir: outputs   # checkpoints, histories and metrics are written here
+
+baseline:              # MFCC mean/std + logistic regression
+  C: 1.0
+  max_iter: 2000
+
+cnn:                   # small ResNet trained from scratch on log-mel spectrograms
+  channels: [16, 32, 64, 128]
+  dropout: 0.3
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 32
+  epochs: 30
+  patience: 5          # stop if val ROC-AUC does not improve for this many epochs
+  spec_augment:
+    freq_mask: 15      # max mel bins masked per mask
+    time_mask: 40      # max frames masked per mask
+    n_masks: 2
+
+mert:                  # frozen MERT-95M backbone + linear head on cached embeddings
+  model_name: m-a-p/MERT-v1-95M
+  embed_batch_size: 8
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 64
+  epochs: 50
+  patience: 8
