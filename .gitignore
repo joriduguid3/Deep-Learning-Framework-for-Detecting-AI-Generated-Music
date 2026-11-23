@@ -8,7 +8,6 @@ venv/
 
 # Data and generated outputs (too large for git; recreate with the scripts)
 /data/
-/outputs/
 
 # OS / editor
 .DS_Store
