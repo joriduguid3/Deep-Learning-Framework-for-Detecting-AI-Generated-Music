@@ -1,0 +1,14 @@
+numpy>=1.26
+pandas>=2.1
+pyyaml>=6.0
+tqdm>=4.66
+requests>=2.31
+librosa>=0.10
+soundfile>=0.12
+pyloudnorm>=0.1.1
+scikit-learn>=1.4
+torch>=2.2
+torchaudio>=2.2
+transformers>=4.40
+matplotlib>=3.8
+pytest>=8.0
