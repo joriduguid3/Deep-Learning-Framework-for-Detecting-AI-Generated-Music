@@ -41,3 +41,26 @@ def plot_confusion_and_roc(y_true, y_prob, title):
     b.set_title(f"{title}: ROC curve")
     fig.tight_layout()
     return fig
+
+
+def plot_roc_curves(y_true, probs, title="ROC curves on the test set"):
+    """All models on one ROC plot. probs: dict of model name -> predicted probabilities."""
+    fig, ax = plt.subplots(figsize=(5, 5))
+    for name, p in probs.items():
+        RocCurveDisplay.from_predictions(y_true, p, name=name, ax=ax)
+    ax.plot([0, 1], [0, 1], "k--", linewidth=1, label="chance")
+    ax.set_title(title)
+    ax.legend(loc="lower right")
+    fig.tight_layout()
+    return fig
+
+
+def plot_confusion_matrices(y_true, probs, threshold=0.5):
+    """One confusion matrix per model, side by side."""
+    fig, axes = plt.subplots(1, len(probs), figsize=(4 * len(probs), 3.8), squeeze=False)
+    for ax, (name, p) in zip(axes[0], probs.items()):
+        ConfusionMatrixDisplay.from_predictions(y_true, (p >= threshold).astype(int),
+                                                display_labels=["human", "AI"], ax=ax, colorbar=False)
+        ax.set_title(name)
+    fig.tight_layout()
+    return fig
