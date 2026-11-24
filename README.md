@@ -12,6 +12,7 @@ Udio. This project trains a binary classifier that takes a **10-second music cli
 | Model 1 | Small ResNet-style CNN + SpecAugment | 128 × 469 log-mel spectrogram | scratch |
 | Model 2 | Frozen MERT-95M + layer-weighted linear head | 24 kHz waveform | pretrained backbone |
 
+> **Status:** data pipeline, baseline, CNN and MERT training done · test-set evaluation (notebook 05) to do
 ---
 
 ## Quick start
@@ -133,6 +134,7 @@ data/                     raw audio, clips and features (not in git; made by the
 | MERT fails to load in notebook 04 | MERT uses custom model code; try `pip install "transformers<4.50"`. |
 | A few "skip …" lines during `prepare` | Expected: FMA small contains some corrupt MP3s, which are skipped. |
 | Download stops partway | Re-run the same command. Finished files are skipped, and partial ones restart. |
+| MERT returns no hidden states in notebook 04 | Newer transformers ignore `output_hidden_states` in MERT's custom code. `embed_clips` collects the 13 layers with forward hooks instead, so no downgrade is needed. |
 
 ---
 
