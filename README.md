@@ -12,7 +12,7 @@ Udio. This project trains a binary classifier that takes a **10-second music cli
 | Model 1 | Small ResNet-style CNN + SpecAugment | 128 × 469 log-mel spectrogram | scratch |
 | Model 2 | Frozen MERT-95M + layer-weighted linear head | 24 kHz waveform | pretrained backbone |
 
-> **Status:** data pipeline, baseline, CNN and MERT training done · test-set evaluation (notebook 05) to do
+> **Status:** data pipeline, baseline, CNN and MERT training done, and held-out test-set evaluation complete.
 ---
 
 ## Quick start
@@ -22,7 +22,7 @@ git clone <repo-url> && cd <repo-folder>
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python -m src.data.download      # ~8 GB, roughly 1 h depending on connection
+python -m src.data.download      # ~21 GB, roughly 1 h depending on connection
 python -m src.data.prepare       # 5–15 min: builds 2,500 clips + data/manifest.csv
 python -m src.features.extract   # caches spectrograms and MFCCs
 pytest                           # sanity check
@@ -37,8 +37,8 @@ from the project root on macOS, Linux and Windows.
 
 ## Requirements
 
-- Python 3.10 or newer (tested on 3.14, macOS, Apple M4 Pro)
-- About 10 GB of free disk space for the raw data, clips and features
+- Python 3.10 or newer (tested on Python 3.14 on macOS with Apple M4 Pro, and Python 3.11.9 on Windows with NVIDIA RTX 4070)
+- About 50 GB of free disk space recommended for downloaded archives, extracted audio, clips and features
 - GPU optional: PyTorch picks CUDA, then Apple MPS, then CPU automatically
 - If MP3 decoding fails, install ffmpeg (`brew install ffmpeg` or `apt install ffmpeg`)
 
@@ -85,18 +85,30 @@ following in `outputs/<model>/`:
 
 Hyperparameters for all models are in `configs/train.yaml`. Models are selected on validation
 ROC-AUC with early stopping, and the test set is only used once, in notebook 05.
+To reproduce the test results using the included trained checkpoints, complete the data download, preparation and feature extraction steps, then run `notebooks/05_evaluate.ipynb` directly without retraining the models.
 
 ---
 
 ## Results
 
-*To be filled in from `notebooks/05_evaluate.ipynb` (held-out test set).*
+Held-out test set of 378 clips (188 human and 190 AI), evaluated using a fixed classification threshold of 0.5. ROC-AUC includes a 95% bootstrap confidence interval.
 
-| Model | Params (trained) | Train time | Accuracy | Precision | Recall | F1 | ROC-AUC |
+| Model | Params (trained) | Train time | Accuracy | Precision | Recall | F1 | ROC-AUC (95% CI) |
 |---|---|---|---|---|---|---|---|
-| MFCC + LogReg | 41 | – | – | – | – | – | – |
-| ResNet CNN | ~308k | – | – | – | – | – | – |
-| MERT-95M + head | ~2.3k (+95M frozen) | – | – | – | – | – | – |
+| MFCC + LogReg | 41 | 0.03 s | 0.9603 | 0.9581 | 0.9632 | 0.9606 | 0.9966 (0.9930–0.9989) |
+| ResNet CNN | 307,665 | 101.45 s | 0.9709 | 1.0000 | 0.9421 | 0.9702 | 0.9996 (0.9988–1.0000) |
+| MERT + head | 2,318 (+94M frozen) | 3.44 s | 0.9868 | 0.9744 | 1.0000 | 0.9870 | 0.9997 (0.9989–1.0000) |
+
+MERT achieved the highest test accuracy (98.68%) and detected all 190 AI-generated clips, while the CNN produced no false positives. Although both deep learning models outperformed the MFCC baseline, their ROC-AUC confidence intervals overlap, so the differences should be interpreted cautiously. MusicLDM was the hardest generator for the baseline and CNN, with both achieving 90% accuracy.
+
+MERT's training time refers to training the classification head and excludes frozen backbone feature extraction.
+
+**Evaluation figures:**
+- [ROC curves](outputs/eval/roc_curves.png)
+- [Confusion matrices](outputs/eval/confusion_matrices.png)
+- [Accuracy by generator](outputs/eval/accuracy_by_generator.png)
+- [Full test results](outputs/eval/test_results.csv)
+
 
 ---
 
@@ -108,7 +120,7 @@ configs/
   train.yaml              hyperparameters for all models
 src/
   utils.py                config loading, seeding, device selection
-  metrics.py              accuracy, precision, recall, F1, ROC-AUC (shared by all models)
+  metrics.py              accuracy, precision, recall, F1, ROC-AUC, bootstrap AUC interval and per-group accuracy
   plots.py                plotting helpers used by the notebooks
   training.py             PyTorch training loop with early stopping on val ROC-AUC
   data/download.py        downloads FMA small and FakeMusicCaps into data/raw/
@@ -118,8 +130,9 @@ src/
   models/cnn.py           Model 1: ResNet CNN and SpecAugment
   models/mert_head.py     Model 2: MERT embedding extraction and linear head
 notebooks/                01 explore · 02 baseline · 03 CNN · 04 MERT · 05 evaluate
-tests/                    unit tests for the split, features and models (pytest)
+tests/                    unit tests for the split, features, models and metrics (pytest)
 outputs/                  checkpoints, metrics and figures (tracked in git)
+  eval/                   held-out test results and evaluation figures from notebook 05
 data/                     raw audio, clips and features (not in git; made by the scripts)
 ```
 
