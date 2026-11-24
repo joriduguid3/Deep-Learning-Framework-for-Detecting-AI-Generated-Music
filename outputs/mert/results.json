@@ -1,0 +1,11 @@
+{
+  "model": "MERT-95M + linear head",
+  "params": 2318,
+  "backbone_params": 94371712,
+  "train_seconds": 3.441955089569092,
+  "best_epoch": 36,
+  "val": {
+    "accuracy": 0.9865951742627346,
+    "roc_auc": 0.9995399919498591
+  }
+}
