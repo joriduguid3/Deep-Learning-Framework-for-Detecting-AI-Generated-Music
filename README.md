@@ -130,7 +130,7 @@ src/
   models/cnn.py           Model 1: ResNet CNN and SpecAugment
   models/mert_head.py     Model 2: MERT embedding extraction and linear head
 notebooks/                01 explore · 02 baseline · 03 CNN · 04 MERT · 05 evaluate
-tests/                    unit tests for the split, features, models and metrics (pytest)
+tests/                    unit tests for the split, features, models and metrics (including test_metrics.py)
 outputs/                  checkpoints, metrics and figures (tracked in git)
   eval/                   held-out test results and evaluation figures from notebook 05
 data/                     raw audio, clips and features (not in git; made by the scripts)
@@ -155,12 +155,9 @@ data/                     raw audio, clips and features (not in git; made by the
 
 | Member | Work |
 |---|---|
-| Jacob Lever | Data pipeline (download, preprocessing, leak-free split, feature caching), tests, data exploration, MFCC baseline |
-| *Teammate* | Model 1 (ResNet CNN) and Model 2 (MERT head) training |
-| *Teammate* | Test-set evaluation and analysis |
-
-*Update this table so it matches the contribution statement in the report.*
-
+| Jacob Lever | ResNet CNN and MERT model training (notebooks 03 and 04), layer-weighted classification head, tests and README documentation |
+| Jori Duguid | Project setup, data pipeline (download, preprocessing, leak-free split, feature caching), tests, metrics and plotting helpers, data exploration, MFCC baseline, ResNet CNN architecture and training loop |
+| Sebastian Nieto | Test-set evaluation, evaluation metrics and tests, results analysis, figures and README documentation |
 ---
 
 ## Acknowledgements and references
