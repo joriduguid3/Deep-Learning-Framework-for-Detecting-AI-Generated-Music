@@ -87,19 +87,21 @@ Hyperparameters for all models are in `configs/train.yaml`. Models are selected 
 ROC-AUC with early stopping, and the test set is only used once, in notebook 05.
 To reproduce the test results using the included trained checkpoints, complete the data download, preparation and feature extraction steps, then run `notebooks/05_evaluate.ipynb` directly without retraining the models.
 
+Notebook 05 must use the same `data/manifest.csv` the models were trained on (374 test clips); it checks this and stops otherwise.
+
 ---
 
 ## Results
 
-Held-out test set of 378 clips (188 human and 190 AI), evaluated using a fixed classification threshold of 0.5. ROC-AUC includes a 95% bootstrap confidence interval.
+Held-out test set of 374 clips (188 human and 186 AI), evaluated using a fixed classification threshold of 0.5. ROC-AUC includes a 95% bootstrap confidence interval.
 
-| Model | Params (trained) | Train time | Accuracy | Precision | Recall | F1 | ROC-AUC (95% CI) |
+| Model | Params | Train time | Accuracy | Precision | Recall | F1 | ROC-AUC (95% CI) |
 |---|---|---|---|---|---|---|---|
-| MFCC + LogReg | 41 | 0.03 s | 0.9603 | 0.9581 | 0.9632 | 0.9606 | 0.9966 (0.9930–0.9989) |
-| ResNet CNN | 307,665 | 101.45 s | 0.9709 | 1.0000 | 0.9421 | 0.9702 | 0.9996 (0.9988–1.0000) |
-| MERT + head | 2,318 (+94M frozen) | 3.44 s | 0.9868 | 0.9744 | 1.0000 | 0.9870 | 0.9997 (0.9989–1.0000) |
+| MFCC + LogReg | 41 | 0.03 s | 0.9626 | 0.9574 | 0.9677 | 0.9626 | 0.9964 (0.9929–0.9989) |
+| ResNet CNN | 307,665 | 101.45 s | 0.9652 | 1.0000 | 0.9301 | 0.9638 | 0.9991 (0.9980–0.9999) |
+| MERT + head | 2,318 (+94.4M frozen) | 3.44 s | 0.9813 | 0.9735 | 0.9892 | 0.9813 | 0.9995 (0.9986–1.0000) |
 
-MERT achieved the highest test accuracy (98.68%) and detected all 190 AI-generated clips, while the CNN produced no false positives. Although both deep learning models outperformed the MFCC baseline, their ROC-AUC confidence intervals overlap, so the differences should be interpreted cautiously. MusicLDM was the hardest generator for the baseline and CNN, with both achieving 90% accuracy.
+MERT achieved the highest test accuracy (98.13%), missing only 2 of 186 AI clips and flagging 5 of 188 human clips. The CNN produced no false positives but missed 13 AI clips. Although both deep learning models outperformed the MFCC baseline, their ROC-AUC confidence intervals overlap, so the differences should be interpreted cautiously. MusicGen-medium was the hardest generator for all three models: the CNN caught 81.4% of its clips, the baseline 90.7% and MERT 97.7%. AudioLDM2 and MusicLDM clips were all detected by every model.
 
 MERT's training time refers to training the classification head and excludes frozen backbone feature extraction.
 
